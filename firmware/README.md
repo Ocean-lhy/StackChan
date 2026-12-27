@@ -32,7 +32,7 @@ and MQTT/WebSocket configuration. Its `firmware` object is deliberately ignored 
 an upstream release cannot replace this customized StackChan GrokBot build.
 
 Firmware updates are checked separately from
-`https://raw.githubusercontent.com/Ocean-lhy/StackChan/main/ota/stackchan-grokbot.json`.
+`https://cdn.jsdelivr.net/gh/Ocean-lhy/StackChan@main/ota/stackchan-grokbot.json`.
 The manifest points to the app-only image attached to this repository's GitHub
 Release. The full factory image is for M5Burner/manual flashing; the app-only
 image is installed into the inactive OTA slot. Override
@@ -180,8 +180,9 @@ existing Playwright installation via
 `build/stackchan-grokbot-full.bin` is the merged 16 MB factory image for v1.6.2.1.
 
 - Size: `16,523,791` bytes
-- SHA256: `C23D1CBF61B104732FC91C2EEEC159E8F31424848AC2C17F32D9DCF22DBACD3A`
+- SHA256: `c3236f15449865b114609571ada78d0febded0c3605c64612e844d73c16dc822`
 - App-only OTA image: `build/stackchan-grokbot-app.bin` (`3,800,032` bytes)
+- App-only SHA256: `c305e33b9746d49444a7a9be4f0716a8fd7fd12db7f83bb989907092de00b7ef`
 - Hardware: M5Stack StackChan, ESP32-S3 v0.2, 16 MB Flash
 - Runtime verification: 53 clips loaded, audio and camera initialized, no crash.
   Idle playback targets 30 FPS. Listening/speaking use 24 FPS for smoother

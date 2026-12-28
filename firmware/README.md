@@ -97,15 +97,15 @@ existing Playwright installation via
 
 ## Prebuilt firmware
 
-`build/stackchan-grokbot-full.bin` is the merged 16 MB factory image.
+`build/stackchan-grokbot-full.bin` is the merged 16 MB factory image for
+v1.6.0.1 (GrokBot avatar, firmware OTA disabled).
 
 - Size: `16,450,520` bytes
-- SHA256: `4F0C2BB94FE8DB15627A85B79FBCDB6240D94895FD5A266C9DA40339CF0F24AC`
+- SHA256: `9CB160AB5399D728C42851E796FB52F57DD07DF1F82A825DF28D613021C3BF9E`
 - Hardware verification: M5Stack StackChan, ESP32-S3 v0.2, 16 MB Flash
-- Runtime verification: 53 clips loaded, audio and camera initialized, no crash.
-  Idle playback targets 30 FPS. Listening/speaking use 24 FPS for smoother
-  expressions, with the Opus decoder above display priority and a 360 ms playback
-  queue. After an underrun, audio output prebuffers about 180 ms before resuming.
+- Runtime verification: 53 clips loaded, audio and camera initialized, activation
+  completed, and the upstream OTA `firmware` section is ignored. Idle playback
+  runs at 29-31 FPS; listening/speaking use 24-25 FPS.
 
 Flash the merged image at offset `0x0`:
 

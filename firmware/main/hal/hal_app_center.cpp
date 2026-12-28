@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "hal.h"
+#include "utils/ota/ota.h"
 #include "utils/secret_logic/secret_logic.h"
 #include <mooncake_log.h>
 #include <memory>
@@ -41,9 +42,8 @@ app_center::AppInfoList_t Hal::fetchAppList()
         return app_list;
     }
 
-    const auto status = http->GetStatusCode();
-    if (!status || *status != 200) {
-        mclog::tagError(_tag, "failed to fetch app list, status code: {}", status.value_or(-1));
+    if (http->GetStatusCode() != 200) {
+        mclog::tagError(_tag, "failed to fetch app list, status code: {}", http->GetStatusCode());
         http->Close();
         return app_list;
     }
@@ -113,8 +113,8 @@ app_center::AppInfoList_t Hal::fetchAppList()
 void Hal::launchApp(std::string_view url, std::function<void(int)> onProgress)
 {
     (void)url;
-    mclog::tagWarn(_tag, "firmware OTA is disabled; refusing to install app image");
-    if (onProgress) {
-        onProgress(0);
-    }
+    (void)onProgress;
+    // Installing applications through ESP HTTPS OTA is disabled in this build
+    // so no remote image can replace the customized firmware.
+    mclog::tagWarn(_tag, "App Center OTA installation is disabled in this build");
 }

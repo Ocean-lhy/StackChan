@@ -138,8 +138,8 @@ void AppSetup::onOpen()
             },
         },
         {
-            "Apps",
-            {{"App visibility",
+            "Others",
+            {{"Feature Toggles",
               [&]() {
                   _destroy_menu = true;
                   _worker       = std::make_unique<FeatureToggleWorker>();

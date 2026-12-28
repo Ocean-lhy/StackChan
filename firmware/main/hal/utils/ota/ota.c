@@ -58,11 +58,8 @@ static esp_err_t _http_event_handler(esp_http_client_event_t *evt)
         case HTTP_EVENT_HEADER_SENT:
             ESP_LOGD(TAG, "HTTP_EVENT_HEADER_SENT");
             break;
-        case HTTP_EVENT_ON_HEADERS_COMPLETE:
-        case HTTP_EVENT_ON_STATUS_CODE:
-            break;
         case HTTP_EVENT_ON_HEADER:
-            ESP_LOGD(TAG, "HTTP_EVENT_ON_HEADER");
+            ESP_LOGD(TAG, "HTTP_EVENT_ON_HEADER, key=%s, value=%s", evt->header_key, evt->header_value);
             break;
         case HTTP_EVENT_ON_DATA:
             ESP_LOGD(TAG, "HTTP_EVENT_ON_DATA, len=%d", evt->data_len);
@@ -129,6 +126,11 @@ esp_err_t my_esp_https_ota(const esp_https_ota_config_t *ota_config, void (*on_p
 
 void start_ota_update(const char *url, void (*on_progress)(int progress))
 {
+    // Firmware OTA is disabled in this build. Update over USB instead.
+    ESP_LOGW(TAG, "Firmware OTA is disabled; refusing to update from %s", url ? url : "(null)");
+    (void)on_progress;
+    return;
+
     ESP_LOGI(TAG, "Starting OTA example task");
 #ifdef CONFIG_EXAMPLE_FIRMWARE_UPGRADE_BIND_IF
     esp_netif_t *netif = get_example_netif_from_desc(bind_interface_name);

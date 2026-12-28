@@ -18,9 +18,9 @@ using namespace stackchan;
 
 static std::string _tag = "Setup-Connectivity";
 
-WifiSetupWorker::WifiSetupWorker(bool app_connected)
+WifiSetupWorker::WifiSetupWorker()
 {
-    _state       = app_connected ? State::AppConnected : State::AppDownload;
+    _state       = State::AppDownload;
     _last_state  = State::None;
     _is_first_in = true;
 
@@ -31,13 +31,6 @@ WifiSetupWorker::WifiSetupWorker(bool app_connected)
     avatar->rightEye().setVisible(false);
     avatar->mouth().setVisible(false);
     GetStackChan().attachAvatar(std::move(avatar));
-
-    if (_app_config_signal_id < 0) {
-        _app_config_signal_id = GetHAL().onAppConfigEvent.connect(
-            [this](AppConfigEvent event) { _last_app_config_event = event; });
-    }
-    GetHAL().startAppConfigServer();
-    mclog::tagInfo(_tag, "wifi setup started in {}", app_connected ? "AppConnected" : "AppDownload");
 }
 
 WifiSetupWorker::~WifiSetupWorker()
@@ -58,15 +51,6 @@ void WifiSetupWorker::update_state()
         case State::AppDownload: {
             if (_is_first_in) {
                 _is_first_in = false;
-
-                // Make BLE provisioning available immediately. A phone that
-                // reconnects while this screen is open then advances the
-                // device without requiring the Next button.
-                if (_app_config_signal_id < 0) {
-                    _app_config_signal_id = GetHAL().onAppConfigEvent.connect(
-                        [this](AppConfigEvent event) { _last_app_config_event = event; });
-                }
-                GetHAL().startAppConfigServer();
 
                 auto& data = _state_app_download_data;
 
@@ -160,10 +144,8 @@ void WifiSetupWorker::update_state()
                 _is_first_in = false;
 
                 // Start app config server
-                if (_app_config_signal_id < 0) {
-                    _app_config_signal_id = GetHAL().onAppConfigEvent.connect(
-                        [this](AppConfigEvent event) { _last_app_config_event = event; });
-                }
+                _app_config_signal_id =
+                    GetHAL().onAppConfigEvent.connect([this](AppConfigEvent event) { _last_app_config_event = event; });
 
                 GetHAL().startAppConfigServer();
 
@@ -313,8 +295,6 @@ void WifiSetupWorker::cleanup_ui()
 
 void WifiSetupWorker::switch_state(State newState)
 {
-    mclog::tagInfo(_tag, "wifi setup state {} -> {}", static_cast<int>(_state),
-                   static_cast<int>(newState));
     _last_state  = _state;
     _state       = newState;
     _is_first_in = true;

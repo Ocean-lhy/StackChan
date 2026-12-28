@@ -7,7 +7,6 @@
 #include <mooncake_log.h>
 #include <assets/assets.h>
 #include <functional>
-#include <algorithm>
 #include <hal/hal.h>
 #include <cstdint>
 #include <vector>
@@ -289,7 +288,7 @@ static constexpr int _icon_gap = 320;
 static constexpr int _loop_copies       = 5;
 static constexpr int _center_copy_index = 2;
 
-static int _last_clicked_app_id = -1;
+static int _last_clicked_icon_pos_x = -1;
 static std::unique_ptr<DynamicBgColor> _dynamic_bg_color;
 static std::unique_ptr<PageIndicator> _page_indicator;
 static std::unique_ptr<DynamicIconLabel> _dynamic_icon_label;
@@ -306,7 +305,7 @@ LauncherView::~LauncherView()
     _dynamic_icon_label.reset();
 }
 
-void LauncherView::init(std::vector<mooncake::AppProps_t> appPorps, int restoreAppID)
+void LauncherView::init(std::vector<mooncake::AppProps_t> appPorps)
 {
     mclog::tagInfo(_tag, "init");
 
@@ -345,9 +344,10 @@ void LauncherView::init(std::vector<mooncake::AppProps_t> appPorps, int restoreA
 
             // Icon click callback
             auto app_id = props.appID;
-            _icon_panels.back()->onClick().connect([&, app_id]() {
-                _clicked_app_id      = app_id;
-                _last_clicked_app_id = app_id;
+            auto pos_x  = icon_x;
+            _icon_panels.back()->onClick().connect([&, app_id, pos_x]() {
+                _clicked_app_id          = app_id;
+                _last_clicked_icon_pos_x = pos_x;
             });
 
             // Keep track of data for helpers
@@ -441,22 +441,24 @@ void LauncherView::init(std::vector<mooncake::AppProps_t> appPorps, int restoreA
     int base_offset_rounds = _center_copy_index * appPorps.size();
     int default_start_x    = base_offset_rounds * _icon_gap;
 
-    auto restore_position = [&](int app_id) {
-        const auto found = std::find_if(appPorps.begin(), appPorps.end(),
-                                        [app_id](const auto& props) { return props.appID == app_id; });
-        const int index  = found == appPorps.end() ? 0 : static_cast<int>(found - appPorps.begin());
-        return (base_offset_rounds + index) * _icon_gap;
-    };
+    // If warm boot was requested
+    if (GetHAL().getWarmRebootTarget() >= 0) {
+        auto app_index = GetHAL().getWarmRebootTarget();
+        mclog::tagInfo(_tag, "warm boot was requested, app index: {}", app_index);
+        app_index = uitk::clamp(app_index, 0, static_cast<int>(appPorps.size()) - 1);
 
-    if (restoreAppID >= 0) {
-        restore_icon_pos_x = restore_position(restoreAppID);
+        // Restore to center set
+        restore_icon_pos_x = (base_offset_rounds + app_index) * _icon_gap;
         need_restore       = true;
+        GetHAL().clearWarmRebootRequest();
     }
-    if (_last_clicked_app_id != -1) {
-        // Menu size and positions can change while Settings is open.
-        restore_icon_pos_x   = restore_position(_last_clicked_app_id);
-        need_restore         = true;
-        _last_clicked_app_id = -1;
+
+    if (_last_clicked_icon_pos_x != -1) {
+        // Just restore where they left off, it should be in a valid range
+        // mclog::tagInfo(_tag, "navigate to last clicked icon, pos x: {}", _last_clicked_icon_pos_x);
+        restore_icon_pos_x       = _last_clicked_icon_pos_x;
+        need_restore             = true;
+        _last_clicked_icon_pos_x = -1;
     }
 
     if (need_restore) {

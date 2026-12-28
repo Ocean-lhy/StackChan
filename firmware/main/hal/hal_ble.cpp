@@ -360,10 +360,7 @@ public:
     void init()
     {
         _config_connection = GetHAL().onBleConfigData.connect([this](const char* data) { on_config_data(data); });
-        // Start from the disconnected state so the first update always emits
-        // AppConnected if the phone connected while this worker was starting.
-        // Capturing the live state here can swallow that transition.
-        _was_connected = false;
+        _was_connected     = stackchan_ble_is_connected();
 
         // Setup WifiStation callbacks
         network_diagnostics::prepareWifiProvisioning();

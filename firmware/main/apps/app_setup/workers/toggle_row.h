@@ -1,20 +1,19 @@
-// Adapted from ThisIsBenny's StackChan PR #31.
 #pragma once
 #include <smooth_lvgl.hpp>
-#include <uitk/short_namespace.hpp>
-#include <memory>
+#include <lvgl.h>
 
 namespace setup_workers {
+
 class ToggleRow {
 public:
     ToggleRow(lv_obj_t* parent, const char* label_text);
     void set_state(bool enabled);
     bool get_state() const;
-    void set_editable(bool editable);
+    lv_obj_t* get_switch() const { return _sw; }
 
 private:
-    std::unique_ptr<uitk::lvgl_cpp::Container> _row;
-    std::unique_ptr<uitk::lvgl_cpp::Label> _label;
-    std::unique_ptr<uitk::lvgl_cpp::Switch> _switch;
+    lv_obj_t* _sw;
+    bool _state;
 };
+
 }  // namespace setup_workers

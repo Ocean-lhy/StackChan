@@ -25,19 +25,16 @@ speech bubble and touch-to-talk behavior. Head-pet reactions and idle servo
 motion remain enabled; the original eye/mouth blink modifiers are skipped for
 the GrokBot avatar.
 
-## Self-hosted OTA
+## Firmware OTA
 
-The shared Xiaozhi OTA service is still queried for device activation, server time
-and MQTT/WebSocket configuration. Its `firmware` object is deliberately ignored so
-an upstream release cannot replace this customized StackChan GrokBot build.
+Firmware OTA is disabled in this build. The shared Xiaozhi service is still
+queried for device activation, server time and MQTT/WebSocket configuration, but
+its `firmware` object is ignored so an upstream release cannot replace this
+customized StackChan GrokBot build.
 
-Firmware updates are checked separately from
-`https://cdn.jsdelivr.net/gh/Ocean-lhy/StackChan@main/ota/stackchan-grokbot.json`.
-The manifest points to the app-only image attached to this repository's GitHub
-Release. The full factory image is for M5Burner/manual flashing; the app-only
-image is installed into the inactive OTA slot. Override
-`CONFIG_STACKCHAN_OTA_MANIFEST_URL` in `sdkconfig.defaults.local` to use another
-manifest, or set it to an empty string to disable firmware OTA entirely.
+The setup menu no longer offers firmware updates, the MCP firmware-upgrade tool
+is removed, and App Center cannot install OTA images. Update the device with a
+full image over USB or M5Burner.
 
 ## Build
 
@@ -153,7 +150,8 @@ For a single web-burner/factory image, run this after a successful build.
 idf.py merge-bin -o build/stackchan-grokbot-full.bin
 ```
 
-The app-only image used by self-hosted OTA is `build/stack-chan.bin`.
+`build/stack-chan.bin` is the raw application image; use the merged full image
+for USB and browser flashing.
 
 ## Regenerate the GrokBot atlas
 
@@ -177,12 +175,10 @@ existing Playwright installation via
 
 ## Prebuilt firmware
 
-`build/stackchan-grokbot-full.bin` is the merged 16 MB factory image for v1.6.2.1.
+`build/stackchan-grokbot-full.bin` is the merged 16 MB factory image for v1.6.2.2.
 
 - Size: `16,523,791` bytes
-- SHA256: `c3236f15449865b114609571ada78d0febded0c3605c64612e844d73c16dc822`
-- App-only OTA image: `build/stackchan-grokbot-app.bin` (`3,800,032` bytes)
-- App-only SHA256: `c305e33b9746d49444a7a9be4f0716a8fd7fd12db7f83bb989907092de00b7ef`
+- SHA256: `c24c1cff92d1f8fb254a4e59157f1afc41d4f30a61935ef2e01c8ad40beb963c`
 - Hardware: M5Stack StackChan, ESP32-S3 v0.2, 16 MB Flash
 - Runtime verification: 53 clips loaded, audio and camera initialized, no crash.
   Idle playback targets 30 FPS. Listening/speaking use 24 FPS for smoother

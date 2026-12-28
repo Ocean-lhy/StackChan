@@ -13,15 +13,6 @@ endmenu
 
 menu "Xiaozhi Assistant"
 
-config STACKCHAN_OTA_MANIFEST_URL
-    string "StackChan GrokBot OTA manifest URL"
-    default "https://cdn.jsdelivr.net/gh/Ocean-lhy/StackChan@main/ota/stackchan-grokbot.json"
-    help
-        HTTPS URL of the self-hosted firmware manifest. The shared Xiaozhi OTA
-        service is still used for activation and MQTT/WebSocket configuration,
-        but its firmware section is ignored so official updates cannot replace
-        this customized build. Leave empty to disable firmware OTA entirely.
-
 config STACKCHAN_AI_AUDIO_TRIAL
     bool "Try WebSocket playback and 80 ms I2S buffers on StackChan"
     depends on BOARD_TYPE_M5STACK_STACK_CHAN

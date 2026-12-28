@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 #include "hal.h"
-#include "utils/ota/ota.h"
 #include "utils/secret_logic/secret_logic.h"
 #include <mooncake_log.h>
 #include <memory>
@@ -111,17 +110,11 @@ app_center::AppInfoList_t Hal::fetchAppList()
     return app_list;
 }
 
-static std::function<void(int)> _on_progress = nullptr;
-static void ota_callback(int progress)
-{
-    if (_on_progress) {
-        _on_progress(progress);
-    }
-}
-
 void Hal::launchApp(std::string_view url, std::function<void(int)> onProgress)
 {
-    mclog::tagInfo(_tag, "launching app from url: {}", url);
-    _on_progress = onProgress;
-    start_ota_update(url.data(), ota_callback);
+    (void)url;
+    mclog::tagWarn(_tag, "firmware OTA is disabled; refusing to install app image");
+    if (onProgress) {
+        onProgress(0);
+    }
 }

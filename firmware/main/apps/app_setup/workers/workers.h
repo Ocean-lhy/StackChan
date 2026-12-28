@@ -88,7 +88,7 @@ private:
  */
 class WifiSetupWorker : public WorkerBase {
 public:
-    WifiSetupWorker();
+    explicit WifiSetupWorker(bool app_connected = false);
     ~WifiSetupWorker();
     void update() override;
 
@@ -248,6 +248,8 @@ private:
     std::unique_ptr<PageStartup> _page_startup;
     std::unique_ptr<ServoTestWorker> _worker_servo_test;
     std::unique_ptr<WifiSetupWorker> _worker_wifi;
+    AppConfigEvent _last_app_config_event = AppConfigEvent::None;
+    int _app_config_signal_id             = -1;
 };
 
 /**
@@ -262,17 +264,6 @@ public:
 
 private:
     uint32_t _last_tick = 0;
-};
-
-/**
- * @brief
- *
- */
-class SystemUpdateWorker : public WorkerBase {
-public:
-    SystemUpdateWorker();
-    ~SystemUpdateWorker();
-    void update() override;
 };
 
 /**

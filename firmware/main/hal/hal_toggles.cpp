@@ -50,6 +50,7 @@ bool load_states(ToggleStates& states)
         return fail(error);
     }
     nvs_close(handle);
+    loaded[static_cast<size_t>(App::AppCenter)] = false;
     states = loaded;
     return true;
 }
@@ -62,7 +63,8 @@ bool save_states(const ToggleStates& states)
 
     uint8_t mask = 0;
     for (size_t i = 0; i < TOGGLE_COUNT; ++i) {
-        if (states[i]) mask |= 1u << i;
+        const bool enabled = i == static_cast<size_t>(App::AppCenter) ? false : states[i];
+        if (enabled) mask |= 1u << i;
     }
     // One value stores the complete selection, including Reset. Do not leave
     // six independently updated keys after a partially failed reset.

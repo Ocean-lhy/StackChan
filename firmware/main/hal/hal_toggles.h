@@ -30,7 +30,9 @@ inline constexpr std::array<ToggleInfo, TOGGLE_COUNT> TOGGLE_LIST = {{
 
 inline constexpr ToggleStates default_states()
 {
-    return {true, true, true, true, true, true};
+    // APP.CENTER installs full firmware images over OTA. OTA is disabled, so
+    // keep the app installed for stable warm-reboot indices but hide it.
+    return {true, true, true, false, true, true};
 }
 
 // Associate persistent feature keys with actual Mooncake IDs at installation.
@@ -44,6 +46,9 @@ inline void register_app_id(App app, int app_id)
 
 inline bool is_app_enabled(int app_id, const ToggleStates& states)
 {
+    if (app_id >= 0 && registered_app_ids[static_cast<size_t>(App::AppCenter)] == app_id) {
+        return false;
+    }
     for (size_t i = 0; i < TOGGLE_COUNT; ++i) {
         if (app_id >= 0 && registered_app_ids[i] == app_id) return states[i];
     }

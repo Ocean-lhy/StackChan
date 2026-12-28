@@ -52,14 +52,30 @@ StartupWorker::PageStartup::PageStartup()
 StartupWorker::StartupWorker()
 {
     _page_startup = std::make_unique<PageStartup>();
+    _app_config_signal_id = GetHAL().onAppConfigEvent.connect(
+        [this](AppConfigEvent event) { _last_app_config_event = event; });
+    GetHAL().startAppConfigServer();
 }
 
 StartupWorker::~StartupWorker()
 {
+    GetHAL().onAppConfigEvent.disconnect(_app_config_signal_id);
 }
 
 void StartupWorker::update()
 {
+    if (_last_app_config_event != AppConfigEvent::None) {
+        const auto event = _last_app_config_event;
+        _last_app_config_event = AppConfigEvent::None;
+        if (event == AppConfigEvent::AppConnected && !_worker_wifi) {
+            mclog::tagInfo(_tag, "phone connected during startup; opening Wi-Fi setup");
+            _page_startup.reset();
+            _worker_servo_test.reset();
+            _worker_wifi = std::make_unique<WifiSetupWorker>(true);
+            return;
+        }
+    }
+
     // Startup page
     if (_page_startup) {
         if (_page_startup->isSkipClicked()) {
